@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rankings": {
+      "$quizId": {
+        "$sessaoId": {
+          "$alunoId": {
+            ".read": true,
+            ".write": false,
+            ".validate": "newData.hasChildren(['nome', 'pontuacao', 'timestamp']) && newData.child('timestamp').val() > now - 1000"
+          }
+        }
+      }
+    },
+    "sessoes_ativas": {
+      "$quizId": {
+        ".read": true,
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['ativa', 'sessaoId', 'iniciadoEm'])"
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+// ============================================================
+// FIRESTORE SECURITY RULES — QuizENEM
+// Cole este conteúdo em: Firebase Console > Firestore > Rules
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── USUÁRIOS ──
+    // Cada usuário só lê/edita o próprio documento
+    match /usuarios/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── QUIZZES ──
+    match /quizzes/{quizId} {
+      // Leitura pública (necessário para alunos buscarem por código)
+      allow read: if true;
+      // Criação: apenas autenticados
+      allow create: if request.auth != null
+        && request.resource.data.professorId == request.auth.uid;
+      // Edição/Exclusão: apenas o professor dono
+      allow update, delete: if request.auth != null
+        && resource.data.professorId == request.auth.uid;
+
+      // ── PERGUNTAS (subcoleção) ──
+      match /perguntas/{perguntaId} {
+        // Professores podem ler todas. Alunos leem durante o quiz (público)
+        allow read: if true;
+        allow write: if request.auth != null
+          && get(/databases/$(database)/documents/quizzes/$(quizId)).data.professorId == request.auth.uid;
+      }
+
+      // ── SESSÕES (subcoleção) ──
+      match /sessoes/{sessaoId} {
+        // Apenas leitura pública
+        allow read: if true;
+        // Criação: apenas usuários autenticados
+        allow create: if request.auth != null
+          && request.resource.data.size() >= 1;
+        // Sem atualização após criação
+        allow update, delete: if false;
+
+        // ── RESPOSTAS (subcoleção) ──
+        match /respostas/{alunoId} {
+          allow read: if request.auth != null;
+          // Aluno só pode criar UMA resposta com todos os campos obrigatórios
+          allow create: if !exists(/databases/$(database)/documents/quizzes/$(quizId)/sessoes/$(sessaoId)/respostas/$(alunoId))
+            && request.resource.data.size() >= 4
+            && request.resource.data.keys().hasAll(['nomeAluno', 'pontuacao', 'acertos', 'respondidoEm']);
+          // Sem edição após envio
+          allow update, delete: if false;
+        }
+      }
+    }
+  }
+}

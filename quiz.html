@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizENEM — Respondendo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .quiz-container { max-width: 760px; margin: 0 auto; padding: 1.5rem; }
+    .question-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .question-num {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.85rem;
+      color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .question-text {
+      font-size: 1.1rem; font-weight: 500; line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .options-grid { display: flex; flex-direction: column; gap: 0.6rem; }
+    .explain-box {
+      background: rgba(6,214,160,0.08);
+      border: 1px solid rgba(6,214,160,0.25);
+      border-radius: var(--radius-sm);
+      padding: 1rem; font-size: 0.9rem;
+      animation: fadeUp 0.3s ease;
+    }
+
+    /* LOBBY */
+    #lobbyScreen {
+      text-align: center; padding: 2rem 1rem;
+      max-width: 500px; margin: 0 auto;
+    }
+    .quiz-info-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1rem; border-radius: 50px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      font-size: 0.85rem; margin: 0.25rem;
+    }
+
+    /* RANKING LATERAL */
+    #rankingPanel {
+      position: fixed; right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      width: 180px; background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem; z-index: 50;
+      max-height: 60vh; overflow-y: auto;
+    }
+    .rank-live-item {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .rank-live-item:last-child { border-bottom: none; }
+
+    @media (max-width: 1100px) { #rankingPanel { display: none; } }
+
+    /* ENEM TIMER TOTAL */
+    .enem-timer-bar {
+      background: rgba(255,255,255,0.08);
+      border-radius: 50px; height: 8px;
+      overflow: hidden; margin-bottom: 0.5rem;
+    }
+    .enem-timer-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+      transition: width 1s linear, background 0.5s;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animated"></div>
+  <div class="grid-bg"></div>
+  <div class="stars"></div>
+
+  <!-- LOADING INICIAL -->
+  <div id="globalLoading" class="loading-screen">
+    <div class="loading-logo">🎓 QuizENEM</div>
+    <div class="spinner-custom"></div>
+    <div id="loadingText" style="color:var(--text-muted);font-size:0.9rem">Carregando quiz...</div>
+  </div>
+
+  <!-- NAVBAR -->
+  <div class="navbar-custom px-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <div class="navbar-brand-custom">
+        <span class="logo-dot"></span> QuizENEM
+      </div>
+      <div id="alunoNomeNav" style="font-size:0.9rem;color:var(--text-muted)"></div>
+    </div>
+  </div>
+
+  <!-- RANKING LATERAL (tempo real) -->
+  <div id="rankingPanel" style="display:none">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem;margin-bottom:0.75rem;color:var(--text-muted)">🏆 RANKING AO VIVO</div>
+    <div id="rankingLiveList"></div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="quiz-container">
+
+    <!-- TELA: LOBBY -->
+    <div id="lobbyScreen" class="fade-up">
+      <div style="font-size:4rem;margin-bottom:1.5rem" id="lobbyEmoji">📝</div>
+      <h2 class="fw-syne mb-2" id="lobbyTitulo">Carregando...</h2>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="lobbyBadges"></div>
+
+      <div class="glass-card mb-4" style="text-align:left">
+        <div class="d-flex gap-3 align-items-center mb-2">
+          <div style="font-size:1.5rem">👤</div>
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">Jogando como</div>
+            <div id="lobbyNome" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem"></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div id="lobbyInfo" style="font-size:0.9rem;color:var(--text-muted);line-height:1.8"></div>
+      </div>
+
+      <button id="btnIniciar" class="btn-brand" style="width:100%;max-width:300px;font-size:1.1rem;padding:1rem" onclick="iniciarQuiz()">
+        🚀 Iniciar Quiz
+      </button>
+    </div>
+
+    <!-- TELA: QUIZ -->
+    <div id="quizScreen" style="display:none">
+      <!-- HEADER -->
+      <div class="question-header">
+        <div>
+          <div class="question-num" id="questionNum">Questão 1 de 10</div>
+          <div class="progress-custom mt-1" style="width:200px">
+            <div class="progress-fill" id="questionProgress" style="width:10%"></div>
+          </div>
+        </div>
+
+        <div id="timerContainer">
+          <!-- Timer normal (por questão) -->
+          <div id="timerNormal">
+            <div class="timer-ring">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle class="track" cx="40" cy="40" r="34"/>
+                <circle class="progress" id="timerCircle" cx="40" cy="40" r="34"
+                  stroke-dasharray="213.6" stroke-dashoffset="0"/>
+              </svg>
+              <span class="timer-text" id="timerNum">30</span>
+            </div>
+          </div>
+
+          <!-- Timer ENEM (total) -->
+          <div id="timerEnem" style="display:none;min-width:200px">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.3rem;text-align:right">Tempo restante</div>
+            <div class="enem-timer-bar">
+              <div class="enem-timer-fill" id="enemTimerFill"></div>
+            </div>
+            <div id="enemTimerText" style="font-family:'Syne',sans-serif;font-weight:700;text-align:right;font-size:1rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PONTUAÇÃO AO VIVO -->
+      <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+        <div class="quiz-info-badge">⭐ <span id="livePontos">0</span> pts</div>
+        <div class="quiz-info-badge">✅ <span id="liveAcertos">0</span> acertos</div>
+        <div class="quiz-info-badge">❌ <span id="liveErros">0</span> erros</div>
+      </div>
+
+      <!-- PERGUNTA -->
+      <div class="glass-card">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div id="explainBox" style="display:none;margin-top:1rem" class="explain-box"></div>
+        <div class="mt-3 d-flex justify-content-end">
+          <button id="btnProxima" class="btn-brand" style="display:none" onclick="proximaPergunta()">
+            Próxima →
+          </button>
+          <button id="btnFinalizar" class="btn-brand" style="display:none;background:linear-gradient(135deg,var(--accent-green),#04AA80)" onclick="finalizarQuiz()">
+            Ver Resultado 🏆
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /quiz-container -->
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
