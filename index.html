@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizENEM — Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero-section { min-height: 100vh; display: flex; align-items: center; }
+    .login-panel { max-width: 420px; width: 100%; }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    }
+    .feature-item:last-child { border-bottom: none; }
+    .feature-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255,107,53,0.15); display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+    .hero-title { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; }
+    .hero-subtitle { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="bg-animated"></div>
+  <div class="grid-bg"></div>
+  <div class="stars"></div>
+
+  <div class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+
+        <!-- HERO TEXT -->
+        <div class="col-lg-7 fade-up">
+          <div class="mb-3">
+            <span class="badge-custom badge-enem">🎓 Plataforma Educacional</span>
+          </div>
+          <h1 class="hero-title fw-syne mb-3">
+            Aprenda mais com<br>
+            <span style="background:linear-gradient(135deg,var(--brand-1),var(--accent-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+              QuizENEM
+            </span>
+          </h1>
+          <p class="hero-subtitle mb-4">
+            Quizzes gamificados para professores e alunos.<br>
+            Prepare-se para o ENEM com ranking em tempo real.
+          </p>
+
+          <!-- FEATURES -->
+          <div class="glass-card mt-4" style="max-width:480px">
+            <div class="feature-item">
+              <div class="feature-icon">🏆</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Gamificação Completa</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Ranking, medalhas e pontuação em tempo real</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">📊</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Modo ENEM</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Simulados com tempo e estilo das provas oficiais</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">⚡</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Tempo Real</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Rankings atualizam instantaneamente para turmas</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">🎯</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Dashboard do Professor</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Crie quizzes e analise o desempenho da turma</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATS -->
+          <div class="row g-3 mt-2" style="max-width:480px">
+            <div class="col-4">
+              <div class="stat-card">
+                <div class="stat-number">10k+</div>
+                <div class="stat-label">Alunos</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-card">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Quizzes</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-card">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Satisfação</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div class="col-lg-5 fade-up delay-2 d-flex justify-content-center">
+          <div class="login-panel w-100">
+            <div class="glass-card">
+              <h2 class="fw-syne text-center mb-1" style="font-size:1.5rem">Bem-vindo!</h2>
+              <p class="text-center text-muted-custom mb-3" style="font-size:0.85rem">Entre ou crie sua conta de professor</p>
+
+              <!-- TABS -->
+              <div class="tab-nav mb-4">
+                <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+                <button class="tab-btn" onclick="switchTab('registro')">Cadastrar</button>
+                <button class="tab-btn" onclick="switchTab('aluno')">Sou Aluno</button>
+              </div>
+
+              <!-- TAB: LOGIN PROFESSOR -->
+              <div id="tab-login" class="tab-panel active">
+                <div class="mb-3">
+                  <label class="form-label-custom">E-mail</label>
+                  <input type="email" id="loginEmail" class="input-custom" placeholder="professor@escola.com">
+                </div>
+                <div class="mb-4">
+                  <label class="form-label-custom">Senha</label>
+                  <input type="password" id="loginSenha" class="input-custom" placeholder="••••••••">
+                </div>
+                <button class="btn-brand w-100" onclick="fazerLogin()">
+                  Entrar como Professor →
+                </button>
+                <div id="loginError" class="alert-custom alert-error mt-3" style="display:none"></div>
+                <div class="text-center mt-3">
+                  <button onclick="recuperarSenha()" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;cursor:pointer;text-decoration:underline">
+                    Esqueci minha senha
+                  </button>
+                </div>
+              </div>
+
+              <!-- TAB: REGISTRO PROFESSOR -->
+              <div id="tab-registro" class="tab-panel">
+                <div class="mb-3">
+                  <label class="form-label-custom">Nome Completo</label>
+                  <input type="text" id="regNome" class="input-custom" placeholder="Prof. João Silva">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label-custom">E-mail</label>
+                  <input type="email" id="regEmail" class="input-custom" placeholder="professor@escola.com">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label-custom">Senha (min. 6 caracteres)</label>
+                  <input type="password" id="regSenha" class="input-custom" placeholder="••••••••">
+                </div>
+                <div class="mb-4">
+                  <label class="form-label-custom">Escola / Instituição</label>
+                  <input type="text" id="regEscola" class="input-custom" placeholder="E.E. Exemplo de Escola">
+                </div>
+                <button class="btn-brand w-100" onclick="fazerRegistro()">
+                  Criar Conta de Professor →
+                </button>
+                <div id="regError" class="alert-custom alert-error mt-3" style="display:none"></div>
+
+                <!-- PLANOS -->
+                <div class="divider"></div>
+                <div style="font-size:0.75rem;color:var(--text-muted);text-align:center">
+                  Ao cadastrar, você inicia no plano <strong style="color:var(--accent-green)">Gratuito</strong><br>
+                  (3 quizzes, 10 questões cada).
+                  <a href="#planos" style="color:var(--brand-1);text-decoration:none"> Ver planos →</a>
+                </div>
+              </div>
+
+              <!-- TAB: ALUNO -->
+              <div id="tab-aluno" class="tab-panel">
+                <div class="mb-3">
+                  <label class="form-label-custom">Seu Nome</label>
+                  <input type="text" id="alunoNome" class="input-custom" placeholder="Digite seu nome completo">
+                </div>
+                <div class="mb-4">
+                  <label class="form-label-custom">Código do Quiz</label>
+                  <input type="text" id="alunoCodigo" class="input-custom"
+                    placeholder="Ex: ABC123" maxlength="6"
+                    style="text-transform:uppercase;letter-spacing:0.2em;font-size:1.1rem;text-align:center"
+                    oninput="this.value=this.value.toUpperCase()">
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem">
+                    Peça o código para seu professor
+                  </div>
+                </div>
+                <button class="btn-accent w-100" onclick="entrarComoAluno()">
+                  Entrar no Quiz →
+                </button>
+                <div id="alunoError" class="alert-custom alert-error mt-3" style="display:none"></div>
+              </div>
+
+            </div>
+
+            <!-- PLANOS CARD -->
+            <div id="planos" class="glass-card mt-3" style="padding:1.25rem">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;font-size:0.95rem">
+                💎 Planos
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center">
+                    <div style="font-weight:700;font-size:0.9rem">Gratuito</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--accent-green);margin:0.5rem 0">R$ 0</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">3 quizzes<br>10 questões<br>Ranking básico</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.3);border-radius:10px;padding:1rem;text-align:center;position:relative">
+                    <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--brand-1);color:white;font-size:0.65rem;font-weight:700;padding:0.2rem 0.7rem;border-radius:50px;white-space:nowrap">MAIS POPULAR</div>
+                    <div style="font-weight:700;font-size:0.9rem">Premium</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--brand-1);margin:0.5rem 0">R$29<span style="font-size:0.7rem">/mês</span></div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">Ilimitado<br>Modo ENEM<br>Relatórios</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    // ── TABS ──
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b,i) => {
+        b.classList.toggle('active', ['login','registro','aluno'][i] === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+    }
+
+    // ── LOGIN PROFESSOR ──
+    async function fazerLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const senha = document.getElementById('loginSenha').value;
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+
+      if (!email || !senha) { mostrarErro(errEl, 'Preencha e-mail e senha.'); return; }
+
+      showLoading('Entrando...');
+      try {
+        await auth.signInWithEmailAndPassword(email, senha);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        hideLoading();
+        const msgs = {
+          'auth/user-not-found': 'Usuário não encontrado.',
+          'auth/wrong-password': 'Senha incorreta.',
+          'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde.',
+          'auth/invalid-email': 'E-mail inválido.'
+        };
+        mostrarErro(errEl, msgs[err.code] || 'Erro ao entrar. Tente novamente.');
+      }
+    }
+
+    // ── REGISTRO PROFESSOR ──
+    async function fazerRegistro() {
+      const nome = document.getElementById('regNome').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const senha = document.getElementById('regSenha').value;
+      const escola = document.getElementById('regEscola').value.trim();
+      const errEl = document.getElementById('regError');
+      errEl.style.display = 'none';
+
+      if (!nome || !email || !senha) { mostrarErro(errEl, 'Preencha todos os campos obrigatórios.'); return; }
+      if (!validarEmail(email)) { mostrarErro(errEl, 'E-mail inválido.'); return; }
+      if (!validarSenha(senha)) { mostrarErro(errEl, 'Senha deve ter ao menos 6 caracteres.'); return; }
+
+      showLoading('Criando sua conta...');
+      try {
+        const { user } = await auth.createUserWithEmailAndPassword(email, senha);
+        await user.updateProfile({ displayName: nome });
+        
+        // Enviar email de verificação
+        await user.sendEmailVerification();
+        
+        await db.collection('usuarios').doc(user.uid).set({
+          nome, email, escola: escola || '',
+          tipo: 'professor',
+          plano: 'gratuito',
+          quizzesCreados: 0,
+          emailVerificado: false,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        hideLoading();
+        showModal(
+          '✅ Conta Criada!',
+          `<p style="color:var(--text-muted)">Enviamos um e-mail de verificação para <strong>${escapeHTML(email)}</strong>.</p>
+           <p style="color:var(--text-muted);margin-top:1rem">Clique no link do e-mail para verificar sua conta antes de acessar o dashboard.</p>`,
+          `<button class="btn-brand w-100" onclick="closeModal();switchTab('login')">Voltar ao Login</button>`
+        );
+      } catch (err) {
+        hideLoading();
+        const msgs = {
+          'auth/email-already-in-use': 'E-mail já cadastrado.',
+          'auth/weak-password': 'Senha muito fraca.',
+          'auth/invalid-email': 'E-mail inválido.'
+        };
+        mostrarErro(errEl, msgs[err.code] || 'Erro no cadastro. Tente novamente.');
+      }
+    }
+
+    // ── ENTRAR COMO ALUNO ──
+    async function entrarComoAluno() {
+      const nome = document.getElementById('alunoNome').value.trim();
+      const codigo = document.getElementById('alunoCodigo').value.trim().toUpperCase();
+      const errEl = document.getElementById('alunoError');
+      errEl.style.display = 'none';
+
+      if (!nome) { mostrarErro(errEl, 'Digite seu nome.'); return; }
+      if (codigo.length < 6) { mostrarErro(errEl, 'Código deve ter 6 caracteres.'); return; }
+
+      showLoading('Buscando quiz...');
+      try {
+        const snap = await db.collection('quizzes')
+          .where('codigoAcesso', '==', codigo)
+          .where('ativo', '==', true)
+          .limit(1).get();
+
+        if (snap.empty) {
+          hideLoading();
+          mostrarErro(errEl, 'Código inválido ou quiz inativo.');
+          return;
+        }
+
+        const quiz = snap.docs[0];
+        storage.set('alunoNome', nome);
+        storage.set('quizId', quiz.id);
+        storage.set('quizData', { id: quiz.id, ...quiz.data() });
+        window.location.href = 'quiz.html';
+      } catch (err) {
+        hideLoading();
+        mostrarErro(errEl, 'Erro ao buscar quiz. Tente novamente.');
+        console.error(err);
+      }
+    }
+
+    // ── RECUPERAR SENHA ──
+    async function recuperarSenha() {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) { showToast('Digite seu e-mail acima primeiro.', 'warning'); return; }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showToast('E-mail de recuperação enviado!', 'success');
+      } catch { showToast('Erro ao enviar e-mail.', 'error'); }
+    }
+
+    function mostrarErro(el, msg) {
+      el.innerHTML = `<span>⚠</span> ${msg}`;
+      el.style.display = 'flex';
+    }
+
+    // ── ENTER KEY ──
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const active = document.querySelector('.tab-panel.active');
+      if (active.id === 'tab-login') fazerLogin();
+      else if (active.id === 'tab-registro') fazerRegistro();
+      else entrarComoAluno();
+    });
+
+    // ── AUTO-REDIRECT SE JÁ LOGADO ──
+    auth.onAuthStateChanged(user => {
+      if (user) window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

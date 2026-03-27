@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizENEM — Resultado</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .result-container { max-width: 700px; margin: 0 auto; padding: 1.5rem; }
+    .hero-result {
+      text-align: center; padding: 2.5rem 1rem;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-result::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0, rgba(255,107,53,0.1), transparent 60%);
+    }
+    .big-score {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .detail-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-label { color: var(--text-muted); font-size: 0.9rem; }
+    .detail-val { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+    .resp-item {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.5rem;
+      border: 1px solid;
+      font-size: 0.85rem;
+    }
+    .resp-item.correct-resp {
+      background: rgba(6,214,160,0.06); border-color: rgba(6,214,160,0.2);
+    }
+    .resp-item.wrong-resp {
+      background: rgba(239,35,60,0.06); border-color: rgba(239,35,60,0.2);
+    }
+    .resp-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+    .nivel-bar-container {
+      background: rgba(255,255,255,0.05);
+      border-radius: 50px; height: 10px; position: relative; overflow: visible;
+      margin: 1.5rem 0;
+    }
+    .nivel-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-yellow), var(--accent-green));
+      transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+      position: relative;
+    }
+    .nivel-fill::after {
+      content: '';
+      position: absolute; right: -5px; top: 50%;
+      transform: translateY(-50%);
+      width: 20px; height: 20px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 15px rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animated"></div>
+  <div class="grid-bg"></div>
+  <div class="stars"></div>
+
+  <!-- NAVBAR -->
+  <div class="navbar-custom px-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <div class="navbar-brand-custom">
+        <span class="logo-dot"></span> QuizENEM
+      </div>
+      <button class="btn-outline-brand" onclick="voltarInicio()" style="padding:0.4rem 1rem;font-size:0.85rem">
+        ← Novo Quiz
+      </button>
+    </div>
+  </div>
+
+  <div class="result-container">
+
+    <!-- HERO RESULTADO -->
+    <div class="hero-result fade-up">
+      <div class="medal-display mb-2" id="medalDisplay">🏅</div>
+      <div class="big-score" id="bigScore">0</div>
+      <div style="color:var(--text-muted);font-size:0.95rem;margin-top:0.5rem">pontos</div>
+      <h2 class="fw-syne mt-3 mb-1" style="font-size:1.5rem" id="resultTitulo"></h2>
+      <p style="color:var(--text-muted);font-size:0.9rem" id="resultSubtitulo"></p>
+
+      <div id="scoreCircleWrapper" style="display:flex;justify-content:center;margin:1.5rem 0">
+        <div class="score-circle" id="scoreCircle" style="--pct:0deg">
+          <div class="score-circle-text">
+            <div class="score-pct" id="scorePct">0%</div>
+            <div class="score-sub">acertos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nivel-bar-container" title="Seu desempenho">
+        <div class="nivel-fill" id="nivelFill" style="width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:0.3rem">
+        <span>Iniciante</span><span>Intermediário</span><span>Avançado</span>
+      </div>
+    </div>
+
+    <!-- ESTATÍSTICAS -->
+    <div class="row g-3 mb-3 fade-up delay-1">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" id="statAcertos" style="color:var(--accent-green)">0</div>
+          <div class="stat-label">Acertos</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" id="statErros" style="color:var(--accent-red)">0</div>
+          <div class="stat-label">Erros</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" id="statTempo">—</div>
+          <div class="stat-label">Tempo Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" id="statPontos" style="font-size:1.8rem">0</div>
+          <div class="stat-label">Pontos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="glass-card mb-3 fade-up delay-2">
+      <h5 class="fw-syne mb-3" style="font-size:1rem">🏆 Ranking desta Sessão</h5>
+      <div id="rankingFinal">
+        <div class="text-center text-muted-custom py-3" style="font-size:0.85rem">Carregando ranking...</div>
+      </div>
+    </div>
+
+    <!-- DESEMPENHO POR QUESTÃO -->
+    <div class="glass-card mb-3 fade-up delay-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-syne mb-0" style="font-size:1rem">📋 Desempenho por Questão</h5>
+        <div id="detalheToggle" style="font-size:0.8rem;color:var(--accent-blue);cursor:pointer" onclick="toggleDetalhes()">Ver detalhes ↓</div>
+      </div>
+      <div id="detalhesList" style="display:none"></div>
+      <div id="detalhesSummary">
+        <div style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:0.5rem 0">
+          Clique em "Ver detalhes" para ver cada questão
+        </div>
+      </div>
+    </div>
+
+    <!-- AÇÕES -->
+    <div class="d-flex gap-3 flex-wrap justify-content-center fade-up delay-3 mb-4">
+      <button class="btn-brand" onclick="compartilharResultado()">📱 Compartilhar</button>
+      <button class="btn-accent" onclick="voltarInicio()">🔄 Novo Quiz</button>
+    </div>
+
+    <!-- AD PLACEHOLDER -->
+    <div style="background:rgba(255,255,255,0.02);border:1px dashed var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.75rem;margin-bottom:2rem">
+      [Espaço publicitário — Google AdSense]
+    </div>
+
+  </div><!-- /result-container -->
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    let resultado = null;
+    let detalhesAbertos = false;
+
+    // ── INICIALIZAR ──
+    async function inicializar() {
+      resultado = storage.get('resultado');
+
+      if (!resultado) {
+        showToast('Nenhum resultado encontrado.', 'error');
+        setTimeout(() => window.location.href = 'index.html', 2000);
+        return;
+      }
+
+      const pct = Math.round((resultado.acertos / resultado.totalPerguntas) * 100);
+
+      // Medalha
+      let medalha = '🏅';
+      if (pct >= 85) medalha = '🥇';
+      else if (pct >= 60) medalha = '🥈';
+      else if (pct >= 40) medalha = '🥉';
+
+      // Mensagem
+      let titulo = '', subtitulo = '';
+      if (pct >= 85) { titulo = 'Excelente! 🎉'; subtitulo = 'Desempenho de ouro! Continue assim!'; }
+      else if (pct >= 60) { titulo = 'Muito bem! 👏'; subtitulo = 'Bom desempenho! Você está no caminho certo.'; }
+      else if (pct >= 40) { titulo = 'Bom esforço! 💪'; subtitulo = 'Continue praticando para melhorar ainda mais.'; }
+      else { titulo = 'Continue tentando! 📚'; subtitulo = 'Revise o conteúdo e tente novamente!'; }
+
+      document.getElementById('medalDisplay').textContent = medalha;
+      document.getElementById('resultTitulo').textContent = titulo;
+      document.getElementById('resultSubtitulo').textContent = `${escapeHTML(resultado.quizTitulo)} · ${escapeHTML(resultado.alunoNome)}`;
+      document.getElementById('scorePct').textContent = pct + '%';
+      document.getElementById('bigScore').textContent = resultado.pontuacao;
+      document.getElementById('statAcertos').textContent = resultado.acertos;
+      document.getElementById('statErros').textContent = resultado.erros || (resultado.totalPerguntas - resultado.acertos);
+      document.getElementById('statTempo').textContent = formatTempo(resultado.tempoTotal || 0);
+      document.getElementById('statPontos').textContent = resultado.pontuacao;
+
+      // Score circle
+      const circle = document.getElementById('scoreCircle');
+      setTimeout(() => {
+        circle.style.setProperty('--pct', `${pct * 3.6}deg`);
+        circle.style.background = `conic-gradient(${pct >= 60 ? 'var(--accent-green)' : pct >= 40 ? 'var(--accent-yellow)' : 'var(--accent-red)'} ${pct * 3.6}deg, rgba(255,255,255,0.08) 0)`;
+      }, 300);
+
+      // Barra de nível
+      setTimeout(() => {
+        document.getElementById('nivelFill').style.width = `${Math.min(pct, 100)}%`;
+      }, 400);
+
+      // Animação do score
+      animarNumero('bigScore', 0, resultado.pontuacao, 1500);
+
+      // Confetti se bom resultado
+      if (pct >= 60) setTimeout(() => launchConfetti(40), 500);
+
+      // Carregar ranking
+      if (resultado.quizId && resultado.sessaoId) {
+        await carregarRankingFinal();
+      }
+
+      // Detalhes das questões (se disponível)
+      if (resultado.respostasDetalhadas?.length) {
+        await carregarDetalhes();
+      }
+    }
+
+    // ── ANIMAÇÃO DE NÚMERO ──
+    function animarNumero(id, start, end, duration) {
+      const el = document.getElementById(id);
+      const range = end - start;
+      const startTime = performance.now();
+
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(start + range * eased);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // ── RANKING FINAL ──
+    async function carregarRankingFinal() {
+      try {
+        const ref = rtdb.ref(`rankings/${resultado.quizId}/${resultado.sessaoId}`);
+        ref.orderByChild('pontuacao').limitToLast(10).once('value', snap => {
+          const ranking = [];
+          snap.forEach(child => ranking.push({ id: child.key, ...child.val() }));
+          ranking.sort((a, b) => b.pontuacao - a.pontuacao);
+          renderRanking(ranking);
+        });
+      } catch (err) {
+        document.getElementById('rankingFinal').innerHTML =
+          '<div class="text-muted-custom text-center" style="font-size:0.85rem">Ranking não disponível</div>';
+      }
+    }
+
+    function renderRanking(ranking) {
+      const el = document.getElementById('rankingFinal');
+      if (!ranking.length) {
+        el.innerHTML = '<div class="text-muted-custom text-center" style="font-size:0.85rem">Sem participantes ainda</div>';
+        return;
+      }
+      el.innerHTML = ranking.map((r, i) => `
+        <div class="rank-item rank-${i+1}" style="animation-delay:${i*0.06}s;${r.nome === resultado.alunoNome ? 'background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3)' : ''}">
+          <span class="rank-medal">${getMedalha(i+1)}</span>
+          <span class="rank-name">${escapeHTML(r.nome)}${r.nome === resultado.alunoNome ? ' <span style="color:var(--brand-1);font-size:0.75rem">(você)</span>' : ''}</span>
+          <span class="rank-score">${r.pontuacao} pts</span>
+        </div>
+      `).join('');
+    }
+
+    // ── DETALHES ──
+    async function carregarDetalhes() {
+      if (!resultado.respostasDetalhadas) return;
+
+      // Buscar perguntas para mostrar texto
+      try {
+        const snap = await db.collection('quizzes').doc(resultado.quizId)
+          .collection('perguntas').orderBy('ordem').get();
+        const perguntas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const el = document.getElementById('detalhesList');
+        el.innerHTML = resultado.respostasDetalhadas.map((r, i) => {
+          const p = perguntas.find(p => p.id === r.perguntaId) || { texto: `Questão ${i+1}` };
+          return `
+            <div class="resp-item ${r.correta ? 'correct-resp' : 'wrong-resp'}">
+              <div class="resp-icon">${r.correta ? '✅' : r.resposta ? '❌' : '⏰'}</div>
+              <div style="flex:1">
+                <div style="font-weight:500;margin-bottom:0.25rem">${escapeHTML(p.texto.substring(0,100))}${p.texto.length>100?'...':''}</div>
+                <div style="color:var(--text-muted);font-size:0.8rem">
+                  ${r.resposta ? `Sua resposta: ${escapeHTML(r.resposta)}` : 'Não respondeu (tempo esgotado)'}
+                  · ${r.correta ? `✓ Correto` : `Correta: ${escapeHTML(p.correta || '?')}`}
+                  · ⏱ ${r.tempo}s
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        document.getElementById('detalhesList').innerHTML =
+          '<div class="text-muted-custom" style="font-size:0.85rem">Detalhes não disponíveis</div>';
+      }
+    }
+
+    function toggleDetalhes() {
+      detalhesAbertos = !detalhesAbertos;
+      document.getElementById('detalhesList').style.display = detalhesAbertos ? 'block' : 'none';
+      document.getElementById('detalhesSummary').style.display = detalhesAbertos ? 'none' : 'block';
+      document.getElementById('detalheToggle').textContent = detalhesAbertos ? 'Esconder ↑' : 'Ver detalhes ↓';
+    }
+
+    // ── COMPARTILHAR ──
+    function compartilharResultado() {
+      const pct = Math.round((resultado.acertos / resultado.totalPerguntas) * 100);
+      const texto = `🎓 Acabei de completar o quiz "${escapeHTML(resultado.quizTitulo)}" no QuizENEM!\n🏆 Pontuação: ${resultado.pontuacao} pts\n✅ Acertos: ${resultado.acertos}/${resultado.totalPerguntas} (${pct}%)\nTente também! 🚀`;
+      if (navigator.share) {
+        navigator.share({ title: 'Meu resultado no QuizENEM', text: texto })
+          .catch(() => copiarTexto(texto));
+      } else {
+        copiarTexto(texto);
+      }
+    }
+
+    function voltarInicio() {
+      desabilitarProtetorSaida();
+      storage.remove('alunoNome');
+      storage.remove('quizId');
+      storage.remove('quizData');
+      storage.remove('resultado');
+      window.location.href = 'index.html';
+    }
+
+    // ── INICIAR ──
+    inicializar();
+  </script>
+</body>
+</html>
